@@ -1,0 +1,2 @@
+description: Use this package when an OAuth 2.0 authorization server names itself in its authorization response, or a client checks that name: the `iss` parameter of RFC 9207 on the authorization response of ietf-rfc-6749.
+class: standard
