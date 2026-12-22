@@ -2,7 +2,7 @@ public import IETF_RFC_6749
 
 extension IETF.RFC.`9207` {
 
-    @frozen public struct Issuer: Hashable, Sendable {
+    @frozen public struct Issuer: Hashable {
 
         public let uri: IETF.RFC.`3986`.URI
 
@@ -35,8 +35,4 @@ extension IETF.RFC.`9207`.Issuer {
     public var parameter: IETF.RFC.`6749`.Parameter {
         .init(name: Self.parameter, value: uri.value)
     }
-}
-
-extension IETF.RFC.`9207`.Issuer: CustomStringConvertible {
-    public var description: String { uri.value }
 }
