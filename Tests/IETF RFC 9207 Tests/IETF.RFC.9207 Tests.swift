@@ -35,8 +35,8 @@ extension `IETF.RFC.9207 Tests`.`RFC Example` {
                 + "&state=ZWVlNDBlYzA1NjdkMDNhYjg3ZjUxZjAyNGQzMTM2NzI"
                 + "&iss=https%3A%2F%2Fhonest.as.example"
         )
-        #expect(try response.issuer?.uri.value == "https://honest.as.example")
-        try response.check(issuer: .init("https://honest.as.example"), absence: .forbidden)
+        #expect(try IETF.RFC.`9207`.Authorization.issuer(in: response)?.uri.value == "https://honest.as.example")
+        try IETF.RFC.`9207`.Authorization.check(response, issuer: .init("https://honest.as.example"), absence: .forbidden)
     }
 }
 
@@ -44,7 +44,7 @@ extension `IETF.RFC.9207 Tests`.Unit {
 
     @Test
     func `2 iss is written after the RFC 6749 parameters and before the other extensions`() throws {
-        let response = try IETF.RFC.`6749`.Authorization.Response(
+        let response = try IETF.RFC.`9207`.Authorization.response(
             code: .init("abc"),
             state: .init("xyz"),
             issuer: .init("https://server.example.com"),
@@ -57,8 +57,8 @@ extension `IETF.RFC.9207 Tests`.Unit {
     @Test
     func `2.4 a response without iss passes when absence is allowed`() throws {
         let response = try IETF.RFC.`6749`.Authorization.Response(code: .init("abc"))
-        #expect(try response.issuer == nil)
-        try response.check(issuer: .init("https://server.example.com"), absence: .allowed)
+        #expect(try IETF.RFC.`9207`.Authorization.issuer(in: response) == nil)
+        try IETF.RFC.`9207`.Authorization.check(response, issuer: .init("https://server.example.com"), absence: .allowed)
     }
 }
 
@@ -66,7 +66,7 @@ extension `IETF.RFC.9207 Tests`.`Edge Case` {
 
     @Test
     func `2.4 a response from another issuer is refused`() throws {
-        let response = try IETF.RFC.`6749`.Authorization.Response(
+        let response = try IETF.RFC.`9207`.Authorization.response(
             code: .init("abc"),
             issuer: .init("https://attacker.example")
         )
@@ -76,7 +76,7 @@ extension `IETF.RFC.9207 Tests`.`Edge Case` {
                 reason: "must be 'https://honest.as.example', found 'https://attacker.example'"
             )
         ) {
-            try response.check(issuer: .init("https://honest.as.example"), absence: .allowed)
+            try IETF.RFC.`9207`.Authorization.check(response, issuer: .init("https://honest.as.example"), absence: .allowed)
         }
     }
 
@@ -84,18 +84,18 @@ extension `IETF.RFC.9207 Tests`.`Edge Case` {
     func `2.4 a response without iss is refused when absence is forbidden`() throws {
         let response = try IETF.RFC.`6749`.Authorization.Response(code: .init("abc"))
         #expect(throws: IETF.RFC.`6749`.Error.missingParameter("iss")) {
-            try response.check(issuer: .init("https://server.example.com"), absence: .forbidden)
+            try IETF.RFC.`9207`.Authorization.check(response, issuer: .init("https://server.example.com"), absence: .forbidden)
         }
     }
 
     @Test
     func `2.4 the comparison is a simple string comparison`() throws {
-        let response = try IETF.RFC.`6749`.Authorization.Response(
+        let response = try IETF.RFC.`9207`.Authorization.response(
             code: .init("abc"),
             issuer: .init("https://Server.example.com")
         )
         #expect(throws: IETF.RFC.`6749`.Error.self) {
-            try response.check(issuer: .init("https://server.example.com"), absence: .forbidden)
+            try IETF.RFC.`9207`.Authorization.check(response, issuer: .init("https://server.example.com"), absence: .forbidden)
         }
     }
 
@@ -105,7 +105,7 @@ extension `IETF.RFC.9207 Tests`.`Edge Case` {
             "code=abc&iss=https%3A%2F%2Fa.example&iss=https%3A%2F%2Fa.example"
         )
         #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("iss")) {
-            try response.issuer
+            try IETF.RFC.`9207`.Authorization.issuer(in: response)
         }
     }
 
@@ -122,7 +122,7 @@ extension `IETF.RFC.9207 Tests`.`Edge Case` {
     @Test
     func `2 an extension named iss is refused when the initializer writes iss`() {
         #expect(throws: IETF.RFC.`6749`.Error.repeatedParameter("iss")) {
-            try IETF.RFC.`6749`.Authorization.Response(
+            try IETF.RFC.`9207`.Authorization.response(
                 code: .init("abc"),
                 issuer: .init("https://server.example.com"),
                 extensions: [.init(name: "iss", value: "https://server.example.com")]

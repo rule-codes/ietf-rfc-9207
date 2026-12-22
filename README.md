@@ -1,6 +1,6 @@
 # ietf-rfc-9207
 
-Use this package when an OAuth 2.0 authorization server names itself in its authorization response, or when a client checks that name to resist mix-up attacks. Make an `IETF.RFC.`9207`.Issuer` from the server's issuer identifier; send it with the `IETF.RFC.`6749`.Authorization.Response` initializer that takes `issuer:`. A client reads it back with the response's `issuer` property and compares it with the issuer it sent the request to with `check(issuer:absence:)`. Malformed input throws `IETF.RFC.`6749`.Error`. The package makes no HTTP requests; the authorization code grant itself is ietf-rfc-6749, and the issuer's metadata is ietf-rfc-8414.
+Use this package when an OAuth 2.0 authorization server names itself in its authorization response, or when a client checks that name to resist mix-up attacks. Make an `IETF.RFC.`9207`.Issuer` from the server's issuer identifier; send it with `IETF.RFC.`9207`.Authorization.response(issuer:)`. A client reads it back with `IETF.RFC.`9207`.Authorization.issuer(in:)` and compares it with the issuer it sent the request to with `IETF.RFC.`9207`.Authorization.check(_:issuer:absence:)`. Malformed input throws `IETF.RFC.`6749`.Error`. The package makes no HTTP requests; the authorization code grant itself is ietf-rfc-6749, and the issuer's metadata is ietf-rfc-8414.
 
 Class: standard.
 
