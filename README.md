@@ -28,5 +28,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### IETF_RFC_9207
 
 - `IETF.RFC.9207` (enum)
+- `IETF.RFC.9207.Authorization` (enum)
 - `IETF.RFC.9207.Issuer` (struct)
 - `IETF.RFC.9207.Issuer.Absence` (enum)
