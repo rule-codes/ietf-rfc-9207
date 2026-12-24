@@ -130,3 +130,48 @@ extension `IETF.RFC.9207 Tests`.`Edge Case` {
         }
     }
 }
+
+extension `IETF.RFC.9207 Tests`.`RFC Example` {
+
+    @Test
+    func `2_2 the error response names its issuer`() throws {
+        let query =
+            "error=access_denied"
+            + "&state=N2JjNGJhY2JiZjRhYzA3MGJkMzNmMDE5OWJhZmJhZjA"
+            + "&iss=https%3A%2F%2Fhonest.as.example"
+        let redirect = try IETF.RFC.`6749`.Authorization.Redirect(query: query)
+        guard case .error(let error) = redirect else {
+            Issue.record("expected an error response, got \(redirect)")
+            return
+        }
+        let issuer = try `IETF.RFC.9207 Tests`.Issuer("https://honest.as.example")
+        #expect(try IETF.RFC.`9207`.Authorization.issuer(in: error) == issuer)
+        try IETF.RFC.`9207`.Authorization.check(error, issuer: issuer, absence: .forbidden)
+        let written = try IETF.RFC.`9207`.Authorization.error(
+            code: .accessDenied,
+            state: .init("N2JjNGJhY2JiZjRhYzA3MGJkMzNmMDE5OWJhZmJhZjA"),
+            issuer: issuer
+        )
+        #expect(written.query == query)
+    }
+}
+
+extension `IETF.RFC.9207 Tests`.`Edge Case` {
+
+    @Test
+    func `2_4 an error response from another issuer or without a promised iss is refused`() throws {
+        let honest = try `IETF.RFC.9207 Tests`.Issuer("https://honest.as.example")
+        let foreign = try IETF.RFC.`9207`.Authorization.error(
+            code: .accessDenied,
+            issuer: .init("https://attacker.example")
+        )
+        #expect(throws: IETF.RFC.`6749`.Error.self) {
+            try IETF.RFC.`9207`.Authorization.check(foreign, issuer: honest, absence: .allowed)
+        }
+        let unnamed = try IETF.RFC.`6749`.Authorization.Error(code: .accessDenied)
+        try IETF.RFC.`9207`.Authorization.check(unnamed, issuer: honest, absence: .allowed)
+        #expect(throws: IETF.RFC.`6749`.Error.missingParameter("iss")) {
+            try IETF.RFC.`9207`.Authorization.check(unnamed, issuer: honest, absence: .forbidden)
+        }
+    }
+}
