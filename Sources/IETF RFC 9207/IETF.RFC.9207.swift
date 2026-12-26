@@ -1,5 +1,5 @@
 public import IETF_RFC
 
 extension IETF.RFC {
-    @frozen public enum `9207` {}
+    public enum `9207` {}
 }

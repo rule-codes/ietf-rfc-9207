@@ -2,7 +2,7 @@ public import IETF_RFC_6749
 
 extension IETF.RFC.`9207` {
 
-    @frozen public enum Authorization {}
+    public enum Authorization {}
 }
 
 extension IETF.RFC.`9207`.Authorization {
